@@ -1,32 +1,59 @@
 async function addItem() {
-  const name = document.getElementById("name").value;
+  const name = document.getElementById("name").value.trim();
   const description = document.getElementById("description").value;
   const category = document.getElementById("category").value;
-  const image = document.getElementById("image").files[0];
+  const imageInput = document.getElementById("image");
+  const image = imageInput.files[0];
 
-  if (!name) return alert("Enter item name");
+  if (!name) {
+    alert("Enter item name");
+    return;
+  }
+
+  if (!category) {
+    alert("Please select a category");
+    return;
+  }
 
   const formData = new FormData();
   formData.append("name", name);
   formData.append("description", description);
   formData.append("category", category);
-  if (image) formData.append("image", image);
 
-  await fetch("/items", {
-    method: "POST",
-    body: formData
-  });
+  if (image) {
+    formData.append("image", image);
+  }
 
-  document.getElementById("name").value = "";
-  document.getElementById("description").value = "";
-  document.getElementById("image").value = "";
+  try {
+    const response = await fetch(
+      "https://shree-sona-traders.onrender.com/items",
+      {
+        method: "POST",
+        body: formData
+      }
+    );
 
-  loadItems(category);
+    const responseText = await response.text();
+
+    if (!response.ok) {
+      throw new Error(responseText || `Server error: ${response.status}`);
+    }
+
+    document.getElementById("name").value = "";
+    document.getElementById("description").value = "";
+    imageInput.value = "";
+
+    alert("Item added successfully!");
+    await loadItems(category);
+
+  } catch (error) {
+    console.error("Add item error:", error);
+    alert("Unable to add item: " + error.message);
+  }
 }
-
 // Load items
 async function loadItems(category = "construction") {
-  const res = await fetch(`/items/${category}`);
+  const res = await fetch(`https://shree-sona-traders.onrender.com/items/${category}`);
   const data = await res.json();
 
   const list = document.getElementById("stockList");
@@ -72,7 +99,7 @@ async function editItem(id, name, description, category) {
 
   if (!newName) return;
 
-  await fetch(`/items/${id}`, {
+  await fetch(`https://shree-sona-traders.onrender.com/items/${id}`, {
     method: "PUT",
     headers: {
       "Content-Type": "application/json"
@@ -91,7 +118,7 @@ async function editItem(id, name, description, category) {
 async function toggleStatus(id, currentStatus) {
   const newStatus = currentStatus === "available" ? "out" : "available";
 
-  await fetch(`/items/${id}/status`, {
+  await fetch(`https://shree-sona-traders.onrender.com/items/${id}/status`, {
     method: "PUT",
     headers: {
       "Content-Type": "application/json"
@@ -104,7 +131,7 @@ async function toggleStatus(id, currentStatus) {
 
 // Delete item
 async function deleteItem(id) {
-  await fetch(`/items/${id}`, {
+  await fetch(`https://shree-sona-traders.onrender.com/items/${id}`, {
     method: "DELETE"
   });
 
