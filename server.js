@@ -286,33 +286,67 @@ app.put("/items/:id/rate", async (req, res) => {
   }
 });
 
+//DELETE ITEMS
 app.delete("/items/:id", async (req, res) => {
   try {
     const { id } = req.params;
 
-    // 🔹 Get image URL from DB
+    // Check whether item exists
     const item = await pool.query(
-      "SELECT image FROM items WHERE id=$1",
+      "SELECT id, image FROM items WHERE id=$1",
       [id]
     );
 
-    const imageUrl = item.rows[0]?.image;
-
-    // 🔥 Delete image from Cloudinary
-    if (imageUrl) {
-      const publicId = getPublicId(imageUrl);
-
-      await cloudinary.uploader.destroy(publicId);
-      console.log("🗑 Deleted from Cloudinary:", publicId);
+    if (item.rows.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "Item not found"
+      });
     }
 
-    // 🔹 Delete item from DB
-    await pool.query("DELETE FROM items WHERE id=$1", [id]);
+    // Check whether item has existing orders
+    const orderCheck = await pool.query(
+      "SELECT 1 FROM orders WHERE item_id=$1 LIMIT 1",
+      [id]
+    );
 
-    res.sendStatus(200);
+    if (orderCheck.rows.length > 0) {
+      return res.status(409).json({
+        success: false,
+        message: "This item has existing orders. Please mark it unavailable instead."
+      });
+    }
+
+    // Delete item from database
+    await pool.query(
+      "DELETE FROM items WHERE id=$1",
+      [id]
+    );
+
+    // Delete image from Cloudinary
+    const imageUrl = item.rows[0].image;
+
+    if (imageUrl) {
+      try {
+        const publicId = getPublicId(imageUrl);
+        await cloudinary.uploader.destroy(publicId);
+        console.log("Deleted from Cloudinary:", publicId);
+      } catch (cloudinaryError) {
+        console.error("Cloudinary deletion error:", cloudinaryError.message);
+      }
+    }
+
+    return res.json({
+      success: true,
+      message: "Item deleted successfully"
+    });
+
   } catch (err) {
-    console.error("❌ Delete Error:", err.message);
-    res.status(500).send(err.message);
+    console.error("Delete Error:", err);
+    return res.status(500).json({
+      success: false,
+      message: "Unable to delete item"
+    });
   }
 });
 
