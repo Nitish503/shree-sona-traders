@@ -1,4 +1,4 @@
-// =====================
+﻿// =====================
 // TOGGLE SIDEBAR
 // =====================
 function toggleMenu() {
@@ -49,14 +49,14 @@ async function uploadSignature() {
 
     if (data.url) {
       document.getElementById("signaturePreview").src = data.url;
-      alert("✅ Signature uploaded successfully");
+      alert("Γ£à Signature uploaded successfully");
     } else {
       alert("Upload failed");
     }
 
   } catch (err) {
     console.error(err);
-    alert("❌ Upload failed");
+    alert("Γ¥î Upload failed");
   }
 }
 
@@ -82,10 +82,10 @@ async function saveCompany() {
       body: JSON.stringify(data)
     });
 
-    alert("✅ Company details saved");
+    alert("Γ£à Company details saved");
 
   } catch (err) {
-    alert("❌ Failed");
+    alert("Γ¥î Failed");
   }
 }
 
@@ -111,7 +111,7 @@ async function uploadLogo() {
 
     document.getElementById("logoPreview").src = data.url;
 
-    alert("✅ Logo uploaded");
+    alert("Γ£à Logo uploaded");
 
   } catch (err) {
     alert("Upload failed");
@@ -480,7 +480,7 @@ async function saveNotice() {
       return;
     }
 
-    alert("✅ Notice saved successfully.");
+    alert("Γ£à Notice saved successfully.");
 
   } catch (error) {
 
@@ -513,7 +513,7 @@ async function turnOffNotice() {
 
     noticeEnabled.checked = false;
 
-    alert("✅ Notice Board turned off.");
+    alert("Γ£à Notice Board turned off.");
 
   } catch (error) {
 
@@ -585,7 +585,7 @@ async function uploadSliderImage(position) {
       return;
     }
 
-    alert(`✅ Slider Image ${position} uploaded successfully.`);
+    alert(`Γ£à Slider Image ${position} uploaded successfully.`);
 
     fileInput.value = "";
 
@@ -741,7 +741,7 @@ function createApkHistoryElement(update, isLatest) {
 
   if (isLatest) {
     const note = document.createElement("p");
-    note.textContent = "Latest record — cannot be deleted.";
+    note.textContent = "Latest record ΓÇö cannot be deleted.";
     card.appendChild(note);
   } else {
     const deleteButton = document.createElement("button");
